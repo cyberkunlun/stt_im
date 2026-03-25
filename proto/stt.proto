@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package stt_service;
+
+message AudioFormat {
+    uint32 sample_rate = 1;
+    uint32 channels = 2;
+    uint32 bit_depth = 3;
+    string codec = 4;
+}
+
+message STTTask {
+    string task_id = 1;
+    string audio_path = 2;
+    AudioFormat audio_format = 3;
+    optional string language = 4;
+    int32 priority = 5;
+    uint64 created_at = 6;
+    optional uint64 deadline = 7;
+    map<string, string> metadata = 8;
+    optional string callback_url = 9;
+}
+
+message BatchTask {
+    string batch_id = 1;
+    repeated STTTask tasks = 2;
+    uint32 batch_size = 3;
+    optional uint32 target_gpu_id = 4;
+    uint64 created_at = 5;
+}
+
+message TranscriptSegment {
+    double start = 1;
+    double end = 2;
+    string text = 3;
+    repeated WordTiming words = 4;
+    optional string speaker = 5;
+}
+
+message WordTiming {
+    string word = 1;
+    double start = 2;
+    double end = 3;
+    float confidence = 4;
+}
+
+message TaskResult {
+    string task_id = 1;
+    int32 status = 2; // Enum
+    optional string transcript = 3;
+    repeated TranscriptSegment segments = 4;
+    optional string language = 5;
+    optional float confidence = 6;
+    uint64 processing_time_ms = 7;
+    optional string error_message = 8;
+    uint64 completed_at = 9;
+    string worker_id = 10;
+    uint32 gpu_id = 11;
+    bool is_final = 12;
+}
+
+message BatchResult {
+    string batch_id = 1;
+    repeated TaskResult results = 2;
+    uint64 start_time = 3;
+    uint64 end_time = 4;
+    uint64 total_duration_ms = 5;
+    float avg_gpu_utilization = 6;
+}
+
+message GPUStatus {
+    uint32 gpu_id = 1;
+    string name = 2;
+    uint64 memory_total = 3;
+    uint64 memory_used = 4;
+    uint64 memory_free = 5;
+    float utilization = 6;
+    float temperature = 7;
+    float power_usage = 8;
+    string compute_capability = 9;
+    int32 state = 10; // Enum
+    uint64 last_update = 11;
+}
+
+message WorkerStatus {
+    string worker_id = 1;
+    string hostname = 2;
+    string ip_address = 3;
+    uint32 total_gpus = 4;
+    uint32 available_gpus = 5;
+    repeated GPUStatus gpus = 6;
+    float cpu_usage = 7;
+    float memory_usage = 8;
+    float disk_usage = 9;
+    uint32 queue_size = 10;
+    uint64 tasks_processed = 11;
+    double avg_processing_time = 12;
+    uint64 last_heartbeat = 13;
+    string version = 14;
+    repeated string capabilities = 15;
+}
+
+message RegisterRequest {
+    string worker_id = 1;
+    string hostname = 2;
+    repeated string capabilities = 3;
+}
+
+// Wrapper for streaming
+message WorkerEvent {
+    oneof event {
+        WorkerStatus heartbeat = 1;
+        TaskResult task_result = 2;
+        RegisterRequest register = 4;
+    }
+}
+
+message SchedulerEvent {
+    oneof event {
+        STTTask assign_task = 1;
+        string cancel_task = 2; // task_id
+        bool heartbeat_ack = 3;
+        bool shutdown = 4;
+        bool rebalance = 5;
+        bool register_ack = 6;
+    }
+}
+
+service SchedulerService {
+    rpc EstablishStream (stream WorkerEvent) returns (stream SchedulerEvent);
+}

@@ -1,0 +1,47 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alert.rules"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: []
+
+scrape_configs:
+  # 调度器指标
+  - job_name: 'stt-scheduler'
+    static_configs:
+      - targets: ['scheduler:9090']
+    scrape_interval: 10s
+  
+  # Worker指标（通过调度器收集）
+  - job_name: 'stt-workers'
+    static_configs:
+      - targets: ['scheduler:8080']
+    metrics_path: '/api/v1/metrics'
+    scrape_interval: 30s
+  
+  # 系统指标（Node Exporter）
+  - job_name: 'node'
+    static_configs:
+      - targets:
+        - 'worker1:9100'
+        - 'worker2:9100'
+        - 'worker3:9100'
+        - 'worker4:9100'
+        - 'worker5:9100'
+        - 'worker6:9100'
+  
+  # GPU指标（DCGM Exporter）
+  - job_name: 'gpu'
+    static_configs:
+      - targets:
+        - 'worker1:9400'
+        - 'worker2:9400'
+        - 'worker3:9400'
+        - 'worker4:9400'
+        - 'worker5:9400'
+        - 'worker6:9400'

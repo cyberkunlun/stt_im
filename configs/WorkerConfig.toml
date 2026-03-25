@@ -1,0 +1,24 @@
+# WorkerConfig.toml - 默认配置示例
+
+# GPU 和批次配置
+max_batch_size = 16          # 每批最大任务数
+max_queue_size = 64          # 队列最大长度
+gpu_memory_threshold = 0.8   # GPU 内存阈值（超过这个比例不分配任务）
+retry_count = 3              # 任务失败重试次数
+
+# VAD 配置
+enable_vad = true            # 是否启用语音活动检测
+vad_threshold = 0.5          # VAD 门限值（0.0~1.0）
+
+# VAD 分段参数（默认值，如果不写会使用代码默认值）
+min_gap_samples = 1600       # 两段之间最小间隔样本数
+min_segment_samples = 3200   # 最小语音段长度样本数
+max_segment_samples = 16000  # 最大语音段长度样本数
+padding_samples = 800        # 分段重叠样本数
+
+# 其他可选配置（根据你的 WorkerConfig 结构）
+# model_path = "models/your_model.onnx"
+# compute_type = "float16"
+# enable_logging = true
+
+scheduler_url = ""

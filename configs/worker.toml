@@ -1,0 +1,48 @@
+# Worker 配置文件
+
+gpu_count = 1
+
+# Worker 最大批处理大小
+max_batch_size = 4
+
+# 最大队列长度
+max_queue_size = 100
+
+# GPU 空闲阈值，超过该比例才分配任务
+gpu_memory_threshold = 0.95
+
+# 是否启用 VAD（语音活动检测）
+enable_vad = false
+
+# VAD 阈值
+vad_threshold = 0.5
+
+# 模型路径（可使用本地模型或 HuggingFace 模型名）
+# model_path = "/home/admin1/huggingface/rwork/asr_model"
+model_path = "/home/fjh/3/d/models/converted_model_int8"
+
+# 计算类型：int8_float16 / float16 / float32
+compute_type = "int8_float16"
+
+# 心跳间隔（秒）
+heartbeat_interval = "10s"
+
+# Python 子进程最小间隔样本数
+min_gap_samples = 1000
+
+# Python 子进程最小段样本数
+min_segment_samples = 8000
+
+# Python 子进程最大段样本数
+max_segment_samples = 16000
+
+# 额外 padding 样本数
+padding_samples = 1000
+
+# 任务重试次数
+retry_count = 3
+
+# 调度器 URL
+scheduler_url = "http://localhost:50051"
+
+python_executable = "/home/fjh/venv/bin/python"
